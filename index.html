@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>akakura | KudasaiJP 忘年会 2026</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: #1a0f08;
+      color: #fff;
+      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 12px;
+    }
+    .wrapper {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-stage {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      background: #2b160a;
+    }
+    .card-stage img {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+      position: relative;
+      z-index: 1;
+    }
+    /* アイコン名（元画像のクリーム枠に重ねる） */
+    .desc-title-overlay {
+      position: absolute;
+      left: 8.6%;
+      width: 22.8%;
+      top: 56.4%;
+      height: 3.4%;
+      color: #3d1c0a;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: clamp(9px, 2.7vw, 12.5px);
+      line-height: 1;
+      white-space: nowrap;
+      padding: 0 2px;
+      z-index: 6;
+      pointer-events: none;
+    }
+    .desc-title-overlay.visible {
+      display: flex;
+    }
+    /* 説明文（元画像のこげ茶帯に重ねる） */
+    .desc-bar-overlay {
+      position: absolute;
+      left: 6.8%;
+      right: 5.0%;
+      top: 59.3%;
+      height: 4.8%;
+      padding: 0 3.0%;
+      display: none;
+      align-items: center;
+      z-index: 6;
+      pointer-events: none;
+    }
+    .desc-bar-overlay.visible {
+      display: flex;
+    }
+    .desc-text {
+      color: #fff8eb;
+      font-size: clamp(10px, 2.8vw, 12.5px);
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* 特殊能力アイコン（横6×縦3）のタップ領域 */
+    .hotspot-grid {
+      position: absolute;
+      left: 7.4%;
+      width: 86.2%;
+      top: 65.6%;
+      height: 27.6%;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      column-gap: 2.3%;
+      row-gap: 5.0%;
+      z-index: 20;
+      pointer-events: auto;
+    }
+    .hotspot {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.001);
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      touch-action: manipulation;
+    }
+    .hotspot.active {
+      box-shadow: 0 0 0 3px #1ca3ec inset, 0 0 8px rgba(28, 163, 236, 0.95);
+    }
+    /* 下部リンク */
+    .links {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .links a {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      background: #3d1c0a;
+      color: #ffdd8a;
+      border: 1.5px solid #b85a1c;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .links a:active {
+      background: #5b280e;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="card-stage">
+      <!-- 保存した画像ファイル名に合わせて変更 -->
+      <img src="card_blank.jpeg" alt="akakura パワポケ風名刺" />
+
+      <div class="desc-title-overlay" id="abilityTitle"></div>
+      <div class="desc-bar-overlay" id="descBar">
+        <div class="desc-text" id="abilityText"></div>
+      </div>
+
+      <div class="hotspot-grid" id="hotspotGrid"></div>
+    </div>
+
+    <div class="links">
+      <a href="https://x.com/akkr_akkr" target="_blank" rel="noopener">X (@akkr_akkr)</a>
+      <a href="https://t.me/akakura3" target="_blank" rel="noopener">Telegram (@akakura3)</a>
+    </div>
+  </div>
+
+  <script>
+    const abilities = [
+      // 1段目
+      { title: "無限ナンピン", text: "レンジとは何だったのか。気づいた時は既に遅し" },
+      { title: "一本足打法", text: "分散投資ってなんですか？当たればデカいからヨシ！" },
+      { title: "トレード下手", text: "むしろ思った方向と逆に打つべきでは..." },
+      { title: "朝4時コース", text: "おはよう、朝4時まで何をしてたんだい？" },
+      { title: "JPYCマイニング", text: "今日も今日とてJPYマイニング" },
+      { title: "JPYC愛", text: "ありがとうJPYC、ありがとうKudasai、rinrinさん" },
+      // 2段目
+      { title: "R証券流出", text: "某R証券さん、お漏らし激しすぎません…？" },
+      { title: "Local LLM", text: "自宅PCにAI生息、ほんのり暖かい足元" },
+      { title: "FlipperZero", text: "マウスジグラーになったハッキングたまごっち" },
+      { title: "海外移住探索中", text: "いい国ないかと調べ中" },
+      { title: "レトロゲーム", text: "ありがとうNintendo Classics" },
+      { title: "鬼嫁(?)ホルダー", text: "うちなんか、まだまだ軽い方ですよ。……たぶん" },
+      // 3段目
+      { title: "中国嫁", text: "海の向こうから来た頼れる相方" },
+      { title: "ガチホ", text: "精算しなければ負けじゃないんです" },
+      { title: "エアドロ羨望", text: "あー、今度はあっちか。まあ次こそはね、次こそは" },
+      { title: "おハック被害", text: "みなさん経験あります……よね？" },
+      { title: "鍼灸好き", text: "PC作業の相方、台座灸。いい先生を探して右往左往" }
+
+    ];
+
+    const grid = document.getElementById("hotspotGrid");
+    const titleEl = document.getElementById("abilityTitle");
+    const descBar = document.getElementById("descBar");
+    const textEl = document.getElementById("abilityText");
+
+    abilities.forEach((item, index) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "hotspot";
+      btn.dataset.index = String(index);
+      btn.setAttribute("aria-label", item.title);
+      grid.appendChild(btn);
+    });
+
+    grid.addEventListener("click", (e) => {
+      const btn = e.target.closest(".hotspot");
+      if (!btn) return;
+      const idx = Number(btn.dataset.index);
+      const item = abilities[idx];
+      if (!item) return;
+
+      grid.querySelectorAll(".hotspot").forEach((el) => el.classList.remove("active"));
+      btn.classList.add("active");
+      titleEl.textContent = item.title;
+      textEl.textContent = item.text;
+      titleEl.classList.add("visible");
+      descBar.classList.add("visible");
+    });
+  </script>
+</body>
+</html>
